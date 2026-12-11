@@ -1,0 +1,6 @@
+*.iso
+*.mdf
+*.mds
+ASHES.EXE
+ASHES.EXE.*
+__pycache__/
