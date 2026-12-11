@@ -47,7 +47,8 @@ plus the CD scans. The `.mdf` is what `rebuild_iso.py` needs.
 1. Install or extract the game into a folder: `ASHES.EXE`, `ASHES.CRS`, `ASHES.GID`,
    `ASHES.HLP`, `ASHES.DAT`, `ASHLOGO.PCX`, `INTRO.PCX`, `TITLE.PCX`, the `ASHES\`
    folder, etc.
-2. Copy **all of this repository** on top of it: `ddraw.dll`, `Play Ashes.bat`.
+2. Copy **all of this repository** on top of it: `ddraw.dll`, `DDrawCompat.ini`,
+   `Play Ashes.bat`.
 3. Build the CD image from your original and leave `ashes_correct.iso` in the **parent
    folder** of the game folder:
 
@@ -83,8 +84,10 @@ Three barriers prevented it from running:
 
 3. **`DirectDraw init failed` and a hang from `INT 1Ah`.**
    - Legacy DirectDraw does not initialise on Win10/11 → **DDrawCompat 0.7.2**
-     (`ddraw.dll`) is shipped next to the executable; its default mode is
-     `FullscreenMode = borderless`.
+     (`ddraw.dll`) is shipped next to the executable, with `DDrawCompat.ini` pinning
+     `FullscreenMode = borderless` (verified: the wrapper reports it as loaded from the
+     directory config). Without the `.ini` the same mode is the built-in default, but a
+     global `DDrawCompat.ini` on the machine would override it.
    - The game times its pauses by reading the BIOS clock with `INT 1Ah`; on any Windows
      NT that is an *Access Violation 0xC0000005* at `ASHES.EXE+0x186E0`. All **4
      occurrences** of `CD 1A` are replaced with `42 90` (`inc edx; nop`), so the wait
@@ -121,7 +124,8 @@ of the two patched states.
 |---|---|
 | `patches/apply_patches.py` | Applies (or reverts with `--restore`) the patches. `--no-mouse` skips the mouse one. |
 | `patches/rebuild_iso.py` | Rebuilds `ashes_correct.iso` from `ASHES.mdf`. |
-| `ddraw.dll` | DDrawCompat 0.7.2 (DirectDraw → D3D9/11 wrapper, borderless). 0BSD licence. |
+| `ddraw.dll` | DDrawCompat 0.7.2 (DirectDraw → D3D9/11 wrapper). 0BSD licence. |
+| `DDrawCompat.ini` | Pins `FullscreenMode = borderless` and the desktop resolution / game aspect, next to `ASHES.EXE`. |
 | `Play Ashes.bat` | Launcher: mounts the ISO and starts the game. |
 
 ## Known limitations
